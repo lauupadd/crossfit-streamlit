@@ -13,7 +13,8 @@ DISCHI = [(25, "#D62828", 64), (20, "#1D4ED8", 64), (15, "#EAB308", 58), (10, "#
 def css():
     st.markdown("""
     <style>
-      .block-container {padding-top: 1.2rem; padding-bottom: 3rem; max-width: 900px;}
+      /* spazio in alto per non finire sotto l'header fisso (menu delle pagine + barra di Streamlit Cloud) */
+      .block-container {padding-top: 5rem; padding-bottom: 3rem; max-width: 900px;}
       .card {background: linear-gradient(145deg, #1E232D, #161A21); border: 1px solid #2A303B;
              border-radius: 16px; padding: 14px 16px; margin-bottom: 10px;}
       .card .es {font-size: 0.85rem; color: #A8B0BD; text-transform: uppercase; letter-spacing: .04em;}

@@ -18,7 +18,7 @@ if df.empty:
 ordine = df.groupby("Esercizio")["Data"].max().sort_values(ascending=False).index.tolist()
 if st.session_state.get("prog_esercizio") not in ordine:
     st.session_state["prog_esercizio"] = ordine[0]
-esercizio = st.selectbox("Esercizio", ordine, key="prog_esercizio", label_visibility="collapsed")
+esercizio = st.selectbox("Esercizio", ordine, key="prog_esercizio")
 e = df[df["Esercizio"] == esercizio].sort_values("Data")
 best = e.loc[e["Massimale"].idxmax()]
 ultimo = e.iloc[-1]
