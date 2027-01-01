@@ -2,3 +2,4 @@ streamlit>=1.40
 pandas
 gspread>=6
 altair
+Authlib>=1.3.2

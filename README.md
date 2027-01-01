@@ -45,7 +45,25 @@ Il `.gitignore` tiene fuori `service_account.json` e `.streamlit/secrets.toml`: 
 2. **Advanced settings → Secrets**: incolla il contenuto di `.streamlit/secrets.toml.example`, mettendo:
    * in `sheet_id` l'ID copiato al punto 1.4;
    * al posto della sezione `[gcp_service_account]` di esempio, la stessa sezione dei secrets dell'app del budget.
-3. **Deploy**. Poi in **Settings → Sharing** controlla che l'app sia visibile solo a te.
+3. **Deploy**. L'app sarà pubblica (Community Cloud ammette una sola app privata, già usata dal budget):
+   la protegge la password o l'accesso Google, vedi sotto.
+
+## 4. Protezione dell'app
+
+Scegli una delle due, nei Secrets (le righe senza `[...]` vanno **in cima**, prima di `[gcp_service_account]`).
+
+**A) Password** (la più semplice): `app_password = "la-tua-password"`. All'apertura l'app chiede la password.
+
+**B) Accesso con Google** (solo il tuo account entra):
+1. Google Cloud Console, progetto `gc-budgeting-streamlit` → **API e servizi → Schermata consenso OAuth**:
+   tipo *Esterno*, nome app, la tua email; in **Utenti di test** aggiungi la tua email.
+2. **Credenziali → Crea credenziali → ID client OAuth** → tipo *Applicazione web*. In **URI di reindirizzamento
+   autorizzati** metti `https://<nome-app>.streamlit.app/oauth2callback` (l'indirizzo della tua app + `/oauth2callback`).
+3. Copia **ID client** e **Client secret** nei Secrets, nella sezione `[auth]` dell'esempio, con
+   `redirect_uri` uguale all'URI del punto 2 e `cookie_secret` una stringa lunga a caso.
+4. Metti `allowed_emails = ["tua.email@gmail.com"]` in cima ai Secrets e togli `app_password`.
+
+Se ci sono entrambe, vince l'accesso Google.
 
 ## In locale (facoltativo)
 
