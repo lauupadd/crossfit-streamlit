@@ -13,21 +13,41 @@ if st.session_state.pop("_festa", False):
 
 esercizi = carica_esercizi()
 storico = carica_sollevamenti()
-NUOVO = "➕ Nuovo esercizio"
 
 # ---------------------------------------------------------------- esercizio: i recenti in un tocco, gli altri nella lista
 recenti = (storico.sort_values("Data", ascending=False)["Esercizio"].drop_duplicates().head(6).tolist()
            if not storico.empty else esercizi[:6])
-st.markdown("### 🏋️ Cosa hai sollevato?")
+@st.dialog("➕ Nuovo esercizio")
+def nuovo_esercizio():
+    nome = st.text_input("Nome", placeholder="es. Hang Power Clean")
+    tipo = st.selectbox("Tipo", ["Olimpico", "Squat", "Stacco", "Spinta", "Ginnastica", "Altro"])
+    if st.button("Aggiungi", type="primary", use_container_width=True):
+        nome = nome.strip()
+        if not nome:
+            st.error("Scrivi il nome.")
+        elif nome.lower() in [e.lower() for e in esercizi]:
+            st.error("Questo esercizio c'è già.")
+        else:
+            aggiungi_esercizio(nome, tipo)
+            st.session_state["_nuovo_es"] = nome   # lo seleziono al prossimo giro
+            flash(f"Aggiunto {nome}: ora puoi registrare il primo sollevamento.")
+            st.rerun()
+
+
+c_tit, c_btn = st.columns([3, 1.3], vertical_alignment="center")
+c_tit.markdown("### 🏋️ Cosa hai sollevato?")
+if c_btn.button("➕ Esercizio", use_container_width=True, help="Aggiungi un esercizio alla lista"):
+    nuovo_esercizio()
 scelta_rapida = st.pills("Recenti", recenti, selection_mode="single", default=recenti[0] if recenti else None,
                          key="ins_recenti", label_visibility="collapsed")
-altri = [e for e in esercizi if e not in recenti] + [NUOVO]
+altri = [e for e in esercizi if e not in recenti]
+if "_nuovo_es" in st.session_state:
+    st.session_state["ins_altro"] = st.session_state.pop("_nuovo_es")
+if st.session_state.get("ins_altro") not in ["—"] + altri:
+    st.session_state["ins_altro"] = "—"
 altro = st.selectbox("Altro esercizio", ["—"] + altri, key="ins_altro",
                      help="Per gli esercizi che non sono tra i recenti")
-esercizio = altro if altro not in ("—", NUOVO) else (scelta_rapida if altro == "—" else None)
-nome_nuovo = st.text_input("Nome del nuovo esercizio", key="ins_nuovo") if altro == NUOVO else ""
-if altro == NUOVO:
-    esercizio = nome_nuovo.strip() or None
+esercizio = altro if altro != "—" else scelta_rapida
 
 # ---------------------------------------------------------------- riferimenti dell'esercizio scelto
 prec = storico[storico["Esercizio"] == esercizio] if esercizio and not storico.empty else storico.iloc[0:0]
@@ -55,8 +75,6 @@ if peso:
                 + (" · stima poco affidabile oltre le 10 ripetizioni" if rip > 10 else ""))
 
 if st.button("Salva", type="primary", use_container_width=True, disabled=not (esercizio and peso)):
-    if altro == NUOVO and esercizio not in esercizi:
-        aggiungi_esercizio(esercizio)
     rm = massimale_teorico(peso, rip)
     aggiungi_sollevamento(data, esercizio, peso, rip, note.strip())
     if record is None or rm > record:
@@ -64,6 +82,6 @@ if st.button("Salva", type="primary", use_container_width=True, disabled=not (es
         st.session_state["_festa"] = True
     else:
         flash(f"Salvato: {esercizio} {kg(peso)} kg × {rip} → {kg(rm)} kg")
-    for k in ("ins_note", "ins_altro", "ins_nuovo"):
+    for k in ("ins_note", "ins_altro"):
         st.session_state.pop(k, None)
     st.rerun()

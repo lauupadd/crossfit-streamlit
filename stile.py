@@ -34,6 +34,12 @@ def css():
       .disco {width: 14px; border-radius: 3px; display:flex; align-items:center; justify-content:center;}
       .legenda {font-size: .85rem; color: #C7CDD6;}
       div[data-testid="stMetricValue"] {font-weight: 800;}
+      /* nasconde i pulsanti GitHub / Fork / menu che Streamlit Cloud aggiunge in alto, lasciando il menu delle pagine */
+      [data-testid="stToolbarActions"], [data-testid="stAppDeployButton"], .stAppDeployButton,
+      [data-testid="stMainMenu"], #MainMenu, [data-testid="stToolbar"] a[href*="github.com"],
+      [data-testid="stDecoration"] {display: none !important;}
+      [data-testid="stToolbar"] {right: auto !important;}
+      footer, [data-testid="stStatusWidget"] {visibility: hidden;}
     </style>""", unsafe_allow_html=True)
 
 
