@@ -1,0 +1,9 @@
+# Credenziali: non vanno mai nel repo
+service_account.json
+.streamlit/secrets.toml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
