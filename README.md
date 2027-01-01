@@ -8,10 +8,14 @@ stesso. Oltre le 10 ripetizioni la stima è poco affidabile.
 
 ## Pagine
 
-* **Inserimento** (si apre per prima): data, esercizio (o uno nuovo), peso, ripetizioni, note. Avvisa se è un record.
-* **Progressi**: per un esercizio, massimale teorico migliore, ultimo, miglior singola; grafico dell'andamento
-  con la linea del record; tabella delle percentuali per i WOD; elenco di tutti gli inserimenti dal più recente.
-* **Tutti i massimali**: il record di ogni esercizio in una tabella.
+* **Inserisci** (si apre per prima): esercizi recenti in un tocco, peso già proposto (l'ultimo usato),
+  ripetizioni con un tocco, anteprima del massimale e festa quando è un record.
+* **Record**: una card per esercizio con il massimale teorico, i PR degli ultimi 30 giorni, le settimane
+  di fila e il calendario degli allenamenti.
+* **Esercizio**: massimale e prossimo PR, migliori ×1/×2/×3/×5/×10, grafico dell'andamento, calcolatore
+  "quanto carico?" (percentuale → kg → dischi per lato, bilanciere da 15 o 20 kg), storico modificabile.
+
+Tema scuro e colori in `.streamlit/config.toml`, stile delle card in `stile.py`.
 
 ## 1. Google Sheets
 

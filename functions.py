@@ -157,3 +157,37 @@ def elimina_sollevamento(r):
     ws.delete_rows(int(r["_row"]))
     invalidate_cache()
     return True
+
+
+def aggiorna_sollevamento(r, data, esercizio, peso, ripetizioni, note):
+    """Riscrive la riga solo se nel foglio c'è ancora quel sollevamento."""
+    ws = get_gsheet().worksheet(SOLLEVAMENTI)
+    try:
+        valori = ws.row_values(int(r["_row"]), value_render_option="UNFORMATTED_VALUE")
+    except Exception:
+        valori = []
+    if not _riga_corrisponde(valori, r):
+        invalidate_cache()
+        return False
+    ws.update(range_name=f"A{int(r['_row'])}:E{int(r['_row'])}",
+              values=[[data.isoformat(), esercizio, float(peso), int(ripetizioni), note]],
+              value_input_option="USER_ENTERED")
+    invalidate_cache()
+    return True
+
+
+# ---------------------------------------------------------------- statistiche per le pagine
+def record_per_ripetizioni(e, schemi=(1, 2, 3, 5, 10)):
+    """Peso più alto sollevato per ogni numero di ripetizioni (x1, x3, x5…), con la data."""
+    out = []
+    for n in schemi:
+        g = e[e["Ripetizioni"] == n]
+        if not g.empty:
+            b = g.loc[g["Peso"].idxmax()]
+            out.append({"Rip.": f"×{n}", "Peso": float(b["Peso"]), "Data": b["Data"]})
+    return out
+
+
+def prossimo_obiettivo(massimale, passo=2.5):
+    """Il prossimo peso da provare per un nuovo record: il massimale + un salto da 2,5 kg, arrotondato."""
+    return arrotonda(massimale + passo, passo)
