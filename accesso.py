@@ -25,6 +25,11 @@ def richiedi_accesso():
         _accesso_google()
     elif _secret("app_password"):
         _accesso_password()
+    elif _secret("gcp_service_account") is not None:
+        # ci sono le credenziali ma nessuna protezione: meglio bloccare che lasciare l'app aperta a tutti
+        st.error("L'app non è protetta: nei Secrets manca la sezione [auth] (accesso Google) o app_password. "
+                 "Aggiungila in Settings → Secrets.")
+        st.stop()
 
 
 def _accesso_google():

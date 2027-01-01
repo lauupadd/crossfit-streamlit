@@ -1,4 +1,5 @@
 """Accesso al foglio Google e calcoli dell'app dei massimali."""
+import os
 from datetime import datetime, timedelta
 
 import gspread
@@ -61,6 +62,10 @@ def _sheet_id():
 @st.cache_resource
 def get_gsheet():
     info = _credenziali()
+    if info is None and not os.path.exists("service_account.json"):
+        st.error("Mancano le credenziali: nei Secrets dell'app (Settings → Secrets) non c'è la sezione "
+                 "[gcp_service_account]. Incolla lì tutto il contenuto di .streamlit/secrets.toml e salva.")
+        st.stop()
     gc = gspread.service_account_from_dict(info) if info else gspread.service_account(filename="service_account.json")
     return gc.open_by_key(_sheet_id())
 
